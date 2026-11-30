@@ -8,6 +8,8 @@ public class ActivityLog {
     private String target;
     private Date time;
     private String result;
+    private String actorUsername;
+    private String details;
 
     // Quan hệ ghi nhận hoạt động của User (1 - 0..*)
     private User user;
@@ -41,4 +43,9 @@ public class ActivityLog {
 
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }
+    
+    public String getActorUsername() { return actorUsername; }
+    public void setActorUsername(String actorUsername) { this.actorUsername = actorUsername; }
+    public String getDetails() { return details; }
+    public void setDetails(String details) { this.details = details; }
 }

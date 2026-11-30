@@ -10,6 +10,7 @@ import netscape.javascript.JSObject;
 public class LoginController {
     private final WebView webView = new WebView();
     private final AuthService authService = new AuthService();
+    private AccountController accountController; // Giữ tham chiếu cầu nối UC-14
 
     public LoginController() {
         WebEngine engine = webView.getEngine();
@@ -27,10 +28,13 @@ public class LoginController {
     public String submitLogin(String username, String password) {
         try {
             User user = authService.login(username, password);
-            String target = (user instanceof Admin)
-                    ? "/web/admin-storage.html"
-                    : "/web/member-storage.html";
-            webView.getEngine().load(getClass().getResource(target).toExternalForm());
+            if (user instanceof Admin) {
+                // Kích hoạt cầu nối quản lý tài khoản cho Admin
+                this.accountController = new AccountController(webView, user);
+                webView.getEngine().load(getClass().getResource("/web/admin-storage.html").toExternalForm());
+            } else {
+                webView.getEngine().load(getClass().getResource("/web/member-storage.html").toExternalForm());
+            }
             return "SUCCESS";
         } catch (Exception e) {
             return e.getMessage();
