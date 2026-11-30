@@ -35,13 +35,13 @@
 
     <main class="main-content">
       <header class="top-header">
-        <div class="search-box"><input type="text" placeholder="🔍 Tìm kiếm tập tin của bạn..."></div>
+        <div class="search-box"><input id="searchInput" type="text" placeholder="Tìm kiếm tập tin, thư mục..." onkeyup="handleSearch()"></div>
         <div class="user-actions"><span>Xin chào, <strong>Đỗ Huy Đức</strong></span><a href="#modal-logout" class="btn-logout">Đăng xuất</a></div>
       </header>
 
       <div class="top-toolbar">
-        <a href="#modal-new-folder" class="tool-btn primary">⬆ Tải lên</a>
-        <a href="#modal-new-folder" class="tool-btn">📁+ Tạo thư mục mới</a>
+        <button type="button" class="tool-btn primary" onclick="handleUpload()">⬆ Tải lên</button>
+        <button type="button" class="tool-btn" onclick="handleCreateFolder()">📁+ Tạo thư mục mới</button>
         <div class="toolbar-divider"></div>
         <a href="#" class="tool-btn">✂️ Cut / Di chuyển</a>
         <a href="#" class="tool-btn">📄 Copy</a>
@@ -106,5 +106,66 @@
       </div>
     </div>
   </div>
+
+  <script>
+    // UC-04: Lọc dữ liệu tìm kiếm trực tiếp trên bảng & gọi backend
+    function handleSearch() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const rows = document.querySelectorAll("tbody tr");
+
+      // Lọc ngay các dòng đang hiển thị trên bảng theo từ khóa
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(keyword) ? "" : "none";
+      });
+    }
+
+    // UC-05: Mở hộp thoại chọn file Windows và thêm dòng mới vào bảng sau khi tải lên
+    function handleUpload() {
+      if (!window.javaAuthBridge) return;
+      const res = window.javaAuthBridge.uploadFromUI();
+      if (res.startsWith("SUCCESS:")) {
+        alert(res);
+        const fileName = res.replace("SUCCESS: Tải lên thành công tập tin ", "");
+        const tbody = document.querySelector("tbody");
+        tbody.insertAdjacentHTML("afterbegin", `
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>📄 ${fileName}</td>
+            <td>Admin</td>
+            <td>128 KB</td>
+            <td>Vừa xong</td>
+            <td>Tải xuống · Xóa</td>
+          </tr>
+        `);
+      } else if (res !== "CANCELLED") {
+        alert(res);
+      }
+    }
+    function handleCreateFolder() {
+      const folderName = prompt("Nhập tên thư mục mới:");
+      if (folderName === null) return; // Nhánh A4: Người dùng nhấn Hủy
+
+      if (window.javaAuthBridge) {
+        const res = window.javaAuthBridge.createFolderFromUI(folderName, "SHARED");
+        if (res.startsWith("SUCCESS:")) {
+          alert(res);
+          const tbody = document.querySelector("table tbody");
+          tbody.insertAdjacentHTML("afterbegin", `
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>📁 ${folderName.trim()}</strong></td>
+              <td>Admin</td>
+              <td>—</td>
+              <td>Vừa xong</td>
+              <td>Đổi tên · Xóa</td>
+            </tr>
+          `);
+        } else {
+          alert(res);
+        }
+      }
+    }
+  </script>
 </body>
 </html>

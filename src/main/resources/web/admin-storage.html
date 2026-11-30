@@ -42,7 +42,7 @@
     <main class="main-content">
       <header class="top-header">
         <div class="search-box">
-          <input type="text" placeholder="🔍 Tìm kiếm tập tin, thư mục ...">
+          <input id="searchInput" type="text" placeholder="Tìm kiếm tập tin, thư mục..." onkeyup="handleSearch()">
         </div>
         <div class="user-actions">
           <span>Xin chào, <strong>Admin</strong></span>
@@ -52,8 +52,8 @@
 
       <!-- THANH CÔNG CỤ CHỨC NĂNG NHỎ Ở TOP -->
       <div class="top-toolbar">
-        <a href="#modal-upload" class="tool-btn primary">⬆ Tải lên </a>
-        <a href="#modal-new-folder" class="tool-btn">📁+ Tạo thư mục mới </a>
+        <button type="button" class="tool-btn primary" onclick="handleUpload()">⬆ Tải lên</button>
+        <button type="button" class="tool-btn" onclick="handleCreateFolder()">📁+ Tạo thư mục mới</button>
         <div class="toolbar-divider"></div>
         <a href="#modal-move" class="tool-btn">✂️ Cut / Di chuyển </a>
         <a href="#modal-copy" class="tool-btn">📄 Copy</a>
@@ -101,7 +101,7 @@
                 <td>Admin</td>
                 <td>2.4 MB</td>
                 <td>25/11/2026 21:40</td>
-                <td><a href="#modal-download" style="color: var(--primary);">Tải xuống</a> · <a href="#modal-move" style="color: var(--primary);">Di chuyển</a></td>
+                <td><a href="javascript:void(0)" onclick="handleDownload(1, 'Dac_ta_UseCase_UC01_UC16.xlsx')">Tải xuống</a>· <a href="#modal-move" style="color: var(--primary);">Di chuyển</a></td>
               </tr>
               <tr>
                 <td><input type="checkbox"></td>
@@ -109,7 +109,7 @@
                 <td>Đỗ Huy Đức</td>
                 <td>5.8 MB</td>
                 <td>25/11/2026 18:10</td>
-                <td><a href="#modal-download" style="color: var(--primary);">Tải xuống</a> · <a href="#modal-delete" style="color: var(--danger);">Xóa</a></td>
+                <td><a href="javascript:void(0)" onclick="handleDownload(3, 'So_do_Sequence_Activity.drawio')">Tải xuống</a> · <a href="#modal-delete" style="color: var(--danger);">Xóa</a></td>
               </tr>
             </tbody>
           </table>
@@ -199,5 +199,75 @@
       </div>
     </div>
   </div>
+
+  <script>
+  // UC-04: Lọc dữ liệu tìm kiếm trực tiếp trên bảng & gọi backend
+    function handleSearch() {
+      const keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+      const rows = document.querySelectorAll("tbody tr");
+
+      // Lọc ngay các dòng đang hiển thị trên bảng theo từ khóa
+      rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(keyword) ? "" : "none";
+      });
+
+    }
+
+    // UC-05: Mở hộp thoại chọn file Windows và thêm dòng mới vào bảng sau khi tải lên
+    function handleUpload() {
+      if (!window.javaAuthBridge) return;
+      const res = window.javaAuthBridge.uploadFromUI();
+      if (res.startsWith("SUCCESS:")) {
+        alert(res);
+        const fileName = res.replace("SUCCESS: Tải lên thành công tập tin ", "");
+        const tbody = document.querySelector("tbody");
+        tbody.insertAdjacentHTML("afterbegin", `
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>📄 ${fileName}</td>
+            <td>Admin</td>
+            <td>128 KB</td>
+            <td>Vừa xong</td>
+            <td>Tải xuống · Xóa</td>
+          </tr>
+        `);
+      } else if (res !== "CANCELLED") {
+        alert(res);
+      }
+    }
+    function handleDownload(fileId, fileName) {
+      if (!window.javaAuthBridge) return;
+      const res = window.javaAuthBridge.downloadFromUI(fileId, fileName);
+      if (res !== "CANCELLED") {
+        alert(res);
+      }
+    }
+    
+    function handleCreateFolder() {
+      const folderName = prompt("Nhập tên thư mục mới:");
+      if (folderName === null) return; // Nhánh A4: Người dùng nhấn Hủy
+
+      if (window.javaAuthBridge) {
+        const res = window.javaAuthBridge.createFolderFromUI(folderName, "SHARED");
+        if (res.startsWith("SUCCESS:")) {
+          alert(res);
+          const tbody = document.querySelector("table tbody");
+          tbody.insertAdjacentHTML("afterbegin", `
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><strong>📁 ${folderName.trim()}</strong></td>
+              <td>Admin</td>
+              <td>—</td>
+              <td>Vừa xong</td>
+              <td>Đổi tên · Xóa</td>
+            </tr>
+          `);
+        } else {
+          alert(res);
+        }
+      }
+    }
+  </script>
 </body>
 </html>
