@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Admin] Quản lý dung lượng - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Quản trị viên (Admin)</span>
+        </div>
+        <nav class="nav-menu">
+          <div class="nav-label">Lưu trữ</div>
+          <a href="admin-storage.html" class="nav-item">📁 Kho lưu trữ</a>
+          <a href="admin-recycle-bin.html" class="nav-item">🗑️ Recycle Bin (Thùng rác)</a>
+          <div class="nav-label">Quản trị hệ thống</div>
+          <a href="admin-accounts.html" class="nav-item">👥 Quản lý tài khoản</a>
+          <a href="admin-quota.html" class="nav-item active">📊 Quản lý dung lượng</a>
+          <a href="admin-logs.html" class="nav-item">📋 Theo dõi hoạt động</a>
+        </nav>
+      </div>
+      <div>
+        <a href="member-quota.html" class="switch-role-link">⇄ Chuyển sang giao diện Member</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box"><input type="text" placeholder="🔍 Tìm khu vực hoặc Member..."></div>
+        <div class="user-actions"><span>Xin chào, <strong>Admin</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+      </header>
+
+      <div class="top-toolbar">
+        <a href="#modal-edit-quota" class="tool-btn primary">⚙️ Điều chỉnh Quota </a>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row"><h2>Quản lý dung lượng lưu trữ </h2></div>
+        <div class="notice-box">
+          Lưu ý nghiệp vụ: Quota tối thiểu cho Personal Storage là <strong>5 GB</strong> Nếu giảm quota của Member, mức mới sẽ tự động áp dụng sau <strong>3 ngày</strong>
+        </div>
+
+        <div class="card-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Khu vực / Tài khoản</th>
+                <th>Loại lưu trữ</th>
+                <th>Đã sử dụng</th>
+                <th>Quota được cấp</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Shared Storage (Toàn hệ thống)</strong></td>
+                <td>Shared </td>
+                <td>45.6 GB</td>
+                <td>120 GB</td>
+                <td><span class="badge badge-success">Ổn định</span></td>
+              </tr>
+              <tr>
+                <td><strong>Đỗ Huy Đức</strong></td>
+                <td>Personal </td>
+                <td>3.2 GB</td>
+                <td>5 GB</td>
+                <td><span class="badge badge-neutral">Mặc định</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Điều chỉnh Quota (UC-15) -->
+  <div id="modal-edit-quota" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Điều chỉnh Quota lưu trữ </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Đối tượng áp dụng</label>
+          <select><option>Personal Storage - Đỗ Huy Đức</option><option>Shared Storage - Hệ thống</option></select>
+        </div>
+        <div class="form-group">
+          <label>Dung lượng Quota mới (GB - Tối thiểu 5 GB)</label>
+          <input type="number" value="10" min="5">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy </a>
+        <a href="#" class="tool-btn primary">Cập nhật Quota</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

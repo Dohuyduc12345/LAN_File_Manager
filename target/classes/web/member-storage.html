@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Member] Kho lưu trữ - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Thành viên (Member)</span>
+        </div>
+
+        <nav class="nav-menu">
+          <div class="nav-label">Không gian của tôi</div>
+          <a href="member-storage.html" class="nav-item active">📁 Kho lưu trữ</a>
+          <a href="member-recycle-bin.html" class="nav-item">🗑️ Recycle Bin (Thùng rác)</a>
+          <a href="member-quota.html" class="nav-item">📊 Dung lượng cá nhân</a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="storage-widget">
+          <div class="storage-widget-title">Personal Storage của bạn</div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 64%;"></div></div>
+          <div class="storage-widget-text">Đã dùng 3.2 GB / 5.0 GB</div>
+        </div>
+        <a href="admin-storage.html" class="switch-role-link">⇄ Chuyển sang giao diện Admin</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box"><input type="text" placeholder="🔍 Tìm kiếm tập tin của bạn..."></div>
+        <div class="user-actions"><span>Xin chào, <strong>Đỗ Huy Đức</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+      </header>
+
+      <div class="top-toolbar">
+        <a href="#modal-new-folder" class="tool-btn primary">⬆ Tải lên</a>
+        <a href="#modal-new-folder" class="tool-btn">📁+ Tạo thư mục mới</a>
+        <div class="toolbar-divider"></div>
+        <a href="#" class="tool-btn">✂️ Cut / Di chuyển</a>
+        <a href="#" class="tool-btn">📄 Copy</a>
+        <a href="#" class="tool-btn">✏️ Đổi tên</a>
+        <a href="member-recycle-bin.html" class="tool-btn danger">🗑️ Xóa</a>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row">
+          <div>
+            <h2>Kho lưu trữ Personal Storage</h2>
+            <div class="breadcrumb">Personal Storage &gt; Bài tập lớn JavaFX</div>
+          </div>
+          <div class="tab-group">
+            <a href="member-storage.html" class="tab-btn active">Personal Storage (5 GB)</a>
+            <a href="member-storage.html" class="tab-btn">Shared Storage (Chung)</a>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox"></th>
+                <th>Tên tập tin / Thư mục</th>
+                <th>Kích thước</th>
+                <th>Ngày cập nhật</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td><strong>📁 FileManagerApp_SourceCode</strong></td>
+                <td>—</td>
+                <td>25/11/2026 20:05</td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td>📄 Ghi_chu_Do_an_PTTK.docx</td>
+                <td>420 KB</td>
+                <td>24/11/2026 15:30</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

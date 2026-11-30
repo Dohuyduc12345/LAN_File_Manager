@@ -1,0 +1,14 @@
+com\group\lanfilemanager\service\AuthService.class
+com\group\lanfilemanager\model\PersonalStorage.class
+com\group\lanfilemanager\model\Member.class
+com\group\lanfilemanager\model\User.class
+com\group\lanfilemanager\model\Admin.class
+com\group\lanfilemanager\model\Folder.class
+com\group\lanfilemanager\model\Storage.class
+com\group\lanfilemanager\model\File.class
+com\group\lanfilemanager\repository\UserRepository.class
+com\group\lanfilemanager\controller\LoginController.class
+com\group\lanfilemanager\model\ActivityLog.class
+com\group\lanfilemanager\LANFileManager.class
+com\group\lanfilemanager\model\SharedStorage.class
+com\group\lanfilemanager\util\DatabaseConnection.class

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Admin] Kho lưu trữ - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- SIDEBAR TRÁI -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Quản trị viên (Admin)</span>
+        </div>
+
+        <nav class="nav-menu">
+          <div class="nav-label">Lưu trữ</div>
+          <a href="admin-storage.html" class="nav-item active">📁 Kho lưu trữ</a>
+          <a href="admin-recycle-bin.html" class="nav-item">🗑️ Recycle Bin (Thùng rác)</a>
+
+          <div class="nav-label">Quản trị hệ thống</div>
+          <a href="admin-accounts.html" class="nav-item">👥 Quản lý tài khoản</a>
+          <a href="admin-quota.html" class="nav-item">📊 Quản lý dung lượng</a>
+          <a href="admin-logs.html" class="nav-item">📋 Theo dõi hoạt động</a>
+        </nav>
+      </div>
+
+      <div>
+        <div class="storage-widget">
+          <div class="storage-widget-title">Shared Storage (Toàn hệ thống)</div>
+          <div class="progress-bar"><div class="progress-fill" style="width: 38%;"></div></div>
+          <div class="storage-widget-text">Đã dùng 45.6 GB / 120 GB</div>
+        </div>
+        <a href="member-storage.html" class="switch-role-link">⇄ Chuyển sang giao diện Member</a>
+      </div>
+    </aside>
+
+    <!-- VÙNG NỘI DUNG PHẢI -->
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box">
+          <input type="text" placeholder="🔍 Tìm kiếm tập tin, thư mục ...">
+        </div>
+        <div class="user-actions">
+          <span>Xin chào, <strong>Admin</strong></span>
+          <a href="login.html" class="btn-logout">Đăng xuất</a>
+        </div>
+      </header>
+
+      <!-- THANH CÔNG CỤ CHỨC NĂNG NHỎ Ở TOP -->
+      <div class="top-toolbar">
+        <a href="#modal-upload" class="tool-btn primary">⬆ Tải lên </a>
+        <a href="#modal-new-folder" class="tool-btn">📁+ Tạo thư mục mới </a>
+        <div class="toolbar-divider"></div>
+        <a href="#modal-move" class="tool-btn">✂️ Cut / Di chuyển </a>
+        <a href="#modal-copy" class="tool-btn">📄 Copy</a>
+        <a href="#" class="tool-btn">📋 Paste</a>
+        <a href="#modal-rename" class="tool-btn">✏️ Đổi tên </a>
+        <a href="#modal-delete" class="tool-btn danger">🗑️ Xóa </a>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row">
+          <div>
+            <h2>Kho lưu trữ tập tin</h2>
+            <div class="breadcrumb">Khu vực: Shared Storage &gt; Tài liệu dự án</div>
+          </div>
+          <div class="tab-group">
+            <a href="admin-storage.html" class="tab-btn active">Shared Storage (120 GB)</a>
+            <a href="admin-storage.html" class="tab-btn">Personal Storage (5 GB)</a>
+          </div>
+        </div>
+
+        <div class="card-panel">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox" checked></th>
+                <th>Tên tập tin / Thư mục</th>
+                <th>Chủ sở hữu</th>
+                <th>Kích thước</th>
+                <th>Ngày cập nhật</th>
+                <th>Thao tác nhanh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td><strong>📁 Bao_cao_PTTK_Huong_Doi_Tuong</strong></td>
+                <td>Admin</td>
+                <td>—</td>
+                <td>26/11/2026 09:15</td>
+                <td><a href="#modal-rename" style="color: var(--primary);">Đổi tên</a> · <a href="#modal-delete" style="color: var(--danger);">Xóa</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td>📄 Dac_ta_UseCase_UC01_UC16.xlsx</td>
+                <td>Admin</td>
+                <td>2.4 MB</td>
+                <td>25/11/2026 21:40</td>
+                <td><a href="#modal-download" style="color: var(--primary);">Tải xuống</a> · <a href="#modal-move" style="color: var(--primary);">Di chuyển</a></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td>📄 So_do_Sequence_Activity.drawio</td>
+                <td>Đỗ Huy Đức</td>
+                <td>5.8 MB</td>
+                <td>25/11/2026 18:10</td>
+                <td><a href="#modal-download" style="color: var(--primary);">Tải xuống</a> · <a href="#modal-delete" style="color: var(--danger);">Xóa</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- CÁC HỘP THOẠI MODAL CHỨC NĂNG -->
+  <div id="modal-new-folder" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Tạo thư mục mới </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Tên thư mục mới</label>
+          <input type="text" placeholder="Nhập tên thư mục (không trùng tên trong cùng thư mục cha)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy </a>
+        <a href="#" class="tool-btn primary">Xác nhận tạo</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-rename" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Đổi tên tập tin / thư mục </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Tên mới</label>
+          <input type="text" value="Bao_cao_PTTK_Huong_Doi_Tuong_Final">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy </a>
+        <a href="#" class="tool-btn primary">Lưu tên mới</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-move" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Di chuyển đối tượng </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Chọn thư mục đích</label>
+          <select>
+            <option>Shared Storage / Lưu trữ chung</option>
+            <option>Personal Storage / Cá nhân</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy </a>
+        <a href="#" class="tool-btn primary">Xác nhận di chuyển</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-delete" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Xác nhận xóa tạm thời </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <p>Đối tượng sẽ được chuyển vào <strong>Recycle Bin</strong> và tự động xóa vĩnh viễn sau <strong>30 ngày</strong>. Bạn có chắc chắn muốn xóa?</p>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy (A4)</a>
+        <a href="admin-recycle-bin.html" class="tool-btn danger">Đưa vào Recycle Bin</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

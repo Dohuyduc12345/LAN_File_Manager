@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Admin] Theo dõi hoạt động - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Quản trị viên (Admin)</span>
+        </div>
+        <nav class="nav-menu">
+          <div class="nav-label">Lưu trữ</div>
+          <a href="admin-storage.html" class="nav-item">📁 Kho lưu trữ</a>
+          <a href="admin-recycle-bin.html" class="nav-item">🗑️ Recycle Bin (Thùng rác)</a>
+          <div class="nav-label">Quản trị hệ thống</div>
+          <a href="admin-accounts.html" class="nav-item">👥 Quản lý tài khoản</a>
+          <a href="admin-quota.html" class="nav-item">📊 Quản lý dung lượng</a>
+          <a href="admin-logs.html" class="nav-item active">📋 Theo dõi hoạt động</a>
+        </nav>
+      </div>
+      <div>
+        <a href="member-storage.html" class="switch-role-link">⇄ Chuyển sang giao diện Member</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box"><input type="text" placeholder="🔍 Lọc nhật ký theo tài khoản (A1)..."></div>
+        <div class="user-actions"><span>Xin chào, <strong>Admin</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+      </header>
+
+      <div class="top-toolbar">
+        <a href="#modal-log-detail" class="tool-btn primary">🔎 Xem chi tiết bản ghi </a>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row"><h2>Theo dõi hoạt động hệ thống </h2></div>
+        <div class="card-panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Tài khoản thực hiện</th>
+                <th>Loại hoạt động</th>
+                <th>Đối tượng liên quan</th>
+                <th>Thời gian</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Đỗ Huy Đức</strong></td>
+                <td>Tải lên tập tin </td>
+                <td>So_do_Sequence_Activity.drawio</td>
+                <td>25/11/2026 18:10</td>
+                <td><span class="badge badge-success">Thành công</span></td>
+              </tr>
+              <tr>
+                <td><strong>Admin</strong></td>
+                <td>Điều chỉnh Quota </td>
+                <td>Shared Storage (120 GB)</td>
+                <td>24/11/2026 14:22</td>
+                <td><span class="badge badge-success">Thành công</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Chi tiết bản ghi hoạt động (UC-16) -->
+  <div id="modal-log-detail" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Chi tiết nhật ký hoạt động </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <p style="margin-bottom: 8px;"><strong>Tài khoản:</strong> Đỗ Huy Đức (Member)</p>
+        <p style="margin-bottom: 8px;"><strong>Hành động:</strong> Tải lên tập tin mới lên Shared Storage</p>
+        <p style="margin-bottom: 8px;"><strong>Địa chỉ IP LAN:</strong> 192.168.1.45</p>
+        <p><strong>Thời gian ghi nhận:</strong> 25/11/2026 18:10:04</p>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn primary">Đóng</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

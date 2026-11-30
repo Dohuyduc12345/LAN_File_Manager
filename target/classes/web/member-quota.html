@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Member] Dung lượng cá nhân - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Thành viên (Member)</span>
+        </div>
+        <nav class="nav-menu">
+          <div class="nav-label">Không gian của tôi</div>
+          <a href="member-storage.html" class="nav-item">📁 Kho lưu trữ</a>
+          <a href="member-recycle-bin.html" class="nav-item">🗑️ Recycle Bin (Thùng rác)</a>
+          <a href="member-quota.html" class="nav-item active">📊 Dung lượng cá nhân</a>
+        </nav>
+      </div>
+      <div>
+        <a href="admin-quota.html" class="switch-role-link">⇄ Chuyển sang giao diện Admin</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box"><input type="text" placeholder="🔍 Tìm kiếm..."></div>
+        <div class="user-actions"><span>Xin chào, <strong>Đỗ Huy Đức</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+      </header>
+
+      <div class="top-toolbar">
+        <span class="tool-btn disabled">🔒 Chỉnh sửa Quota</span>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row"><h2>Thông tin dung lượng lưu trữ của bạn</h2></div>
+        <div class="card-panel" style="padding: 24px;">
+          <h3 style="margin-bottom: 10px; font-size: 16px;">Personal Storage (Dung lượng cá nhân)</h3>
+          <div class="progress-bar" style="height: 12px; margin-bottom: 10px;">
+            <div class="progress-fill" style="width: 64%;"></div>
+          </div>
+          <p style="color: var(--text-muted);">Đã sử dụng: <strong>3.2 GB</strong> / Tổng mức được cấp: <strong>5.0 GB</strong> (Còn trống 1.8 GB)</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

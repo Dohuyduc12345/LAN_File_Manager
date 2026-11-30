@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Admin] Recycle Bin - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Quản trị viên (Admin)</span>
+        </div>
+        <nav class="nav-menu">
+          <div class="nav-label">Lưu trữ</div>
+          <a href="admin-storage.html" class="nav-item">📁 Kho lưu trữ</a>
+          <a href="admin-recycle-bin.html" class="nav-item active">🗑️ Recycle Bin (Thùng rác)</a>
+          <div class="nav-label">Quản trị hệ thống</div>
+          <a href="admin-accounts.html" class="nav-item">👥 Quản lý tài khoản</a>
+          <a href="admin-quota.html" class="nav-item">📊 Quản lý dung lượng</a>
+          <a href="admin-logs.html" class="nav-item">📋 Theo dõi hoạt động</a>
+        </nav>
+      </div>
+      <div>
+        <a href="member-recycle-bin.html" class="switch-role-link">⇄ Chuyển sang giao diện Member</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box"><input type="text" placeholder="🔍 Tìm trong Recycle Bin..."></div>
+        <div class="user-actions"><span>Xin chào, <strong>Admin</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+      </header>
+
+      <div class="top-toolbar">
+        <a href="admin-storage.html" class="tool-btn primary">↩️ Khôi phục </a>
+        <a href="#modal-perm-delete" class="tool-btn danger">❌ Xóa vĩnh viễn </a>
+        <div class="toolbar-divider"></div>
+        <a href="#modal-empty-bin" class="tool-btn danger">🧹 Dọn sạch thùng rác</a>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row">
+          <h2>Recycle Bin (Tự động xóa sau 30 ngày)</h2>
+        </div>
+
+        <div class="notice-box">
+          Chỉ Quản trị viên (Admin) mới có quyền thực hiện xóa vĩnh viễn thủ công hoặc dọn sạch thùng rác.
+        </div>
+
+        <div class="card-panel">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox" checked></th>
+                <th>Tên đối tượng</th>
+                <th>Vị trí gốc</th>
+                <th>Ngày xóa</th>
+                <th>Thời hạn còn lại</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td>📄 Ban_nhap_Bao_cao_v1.docx</td>
+                <td>Shared Storage / Tài liệu</td>
+                <td>24/11/2026</td>
+                <td><span class="badge badge-warning">Còn 28 ngày</span></td>
+              </tr>
+              <tr>
+                <td><input type="checkbox"></td>
+                <td>📁 Folder_Test_Cu</td>
+                <td>Personal Storage / Admin</td>
+                <td>10/11/2026</td>
+                <td><span class="badge badge-danger">Còn 14 ngày</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Cảnh báo Xóa vĩnh viễn (UC-13) -->
+  <div id="modal-perm-delete" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header"><span>Cảnh báo xóa vĩnh viễn </span><a href="#">✕</a></div>
+      <div class="modal-body">
+        <p style="color: var(--danger); font-weight: 600; margin-bottom: 8px;">Hành động này không thể khôi phục!</p>
+        <p>Dữ liệu sẽ bị xóa hoàn toàn khỏi Server và giải phóng dung lượng lưu trữ.</p>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy </a>
+        <a href="#" class="tool-btn danger">Xác nhận xóa vĩnh viễn</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

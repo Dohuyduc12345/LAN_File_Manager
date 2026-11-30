@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>[Member] Recycle Bin - LAN FileManager</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div>
+        <div class="brand-box">
+          <div class="brand-title">LAN FileManager</div>
+          <div class="brand-sub">Hệ thống lưu trữ nội bộ</div>
+          <span class="role-badge">Vai trò: Thành viên (Member)</span>
+        </div>
+        <nav class="nav-menu">
+          <div class="nav-label">Không gian của tôi</div>
+          <a href="member-storage.html" class="nav-item">📁 Kho lưu trữ</a>
+          <a href="member-recycle-bin.html" class="nav-item active">🗑️ Recycle Bin (Thùng rác)</a>
+          <a href="member-quota.html" class="nav-item">📊 Dung lượng cá nhân</a>
+        </nav>
+      </div>
+      <div>
+        <a href="admin-recycle-bin.html" class="switch-role-link">⇄ Chuyển sang giao diện Admin</a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="top-header">
+        <div class="search-box"><input type="text" placeholder="🔍 Tìm trong thùng rác cá nhân..."></div>
+        <div class="user-actions"><span>Xin chào, <strong>Đỗ Huy Đức</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+      </header>
+
+      <div class="top-toolbar">
+        <a href="member-storage.html" class="tool-btn primary">↩️ Khôi phục tập tin</a>
+        <span class="tool-btn disabled" title="Chỉ Admin mới có quyền xóa vĩnh viễn">🔒 Xóa vĩnh viễn (Chỉ Admin)</span>
+      </div>
+
+      <div class="workspace-body">
+        <div class="page-title-row"><h2>Recycle Bin của bạn</h2></div>
+        <div class="notice-box">
+          Tập tin đã xóa sẽ được giữ trong 30 ngày để bạn khôi phục. Chỉ Quản trị viên mới có quyền xóa vĩnh viễn thủ công.
+        </div>
+        <div class="card-panel">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 36px;"><input type="checkbox" checked></th>
+                <th>Tên đối tượng</th>
+                <th>Vị trí gốc</th>
+                <th>Thời hạn còn lại</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><input type="checkbox" checked></td>
+                <td>📄 Code_test_cu.java</td>
+                <td>Personal Storage / Bài tập lớn</td>
+                <td><span class="badge badge-warning">Còn 27 ngày</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
