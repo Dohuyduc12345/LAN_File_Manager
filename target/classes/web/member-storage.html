@@ -36,7 +36,7 @@
     <main class="main-content">
       <header class="top-header">
         <div class="search-box"><input type="text" placeholder="🔍 Tìm kiếm tập tin của bạn..."></div>
-        <div class="user-actions"><span>Xin chào, <strong>Đỗ Huy Đức</strong></span><a href="login.html" class="btn-logout">Đăng xuất</a></div>
+        <div class="user-actions"><span>Xin chào, <strong>Đỗ Huy Đức</strong></span><a href="#modal-logout" class="btn-logout">Đăng xuất</a></div>
       </header>
 
       <div class="top-toolbar">
@@ -89,6 +89,22 @@
         </div>
       </div>
     </main>
+  </div>
+  <!-- Modal Xác nhận Đăng xuất (UC-02) -->
+  <div id="modal-logout" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Xác nhận đăng xuất</span>
+        <a href="#">✕</a>
+      </div>
+      <div class="modal-body">
+        <p>Bạn có chắc chắn muốn kết thúc phiên làm việc và đăng xuất khỏi hệ thống?</p>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy</a>
+        <a href="login.html" class="tool-btn danger" onclick="window.javaAuthBridge.logout()">Đồng ý</a>
+      </div>
+    </div>
   </div>
 </body>
 </html>

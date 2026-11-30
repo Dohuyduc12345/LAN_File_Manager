@@ -6,6 +6,7 @@ import java.sql.SQLException;
 
 public class AuthService {
     private final UserRepository userRepository = new UserRepository();
+    private User currentUser;
 
     public User login(String username, String password) throws Exception {
         if (username == null || username.trim().isEmpty()
@@ -24,5 +25,13 @@ public class AuthService {
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi kết nối đến máy chủ dữ liệu!", e);
         }
+    }
+    // Hủy phiên đăng nhập hiện tại
+    public void logout() {
+        this.currentUser = null;
+    }
+
+    public User getCurrentUser() {
+        return currentUser;
     }
 }

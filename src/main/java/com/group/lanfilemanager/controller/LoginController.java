@@ -40,4 +40,10 @@ public class LoginController {
             return e.getMessage();
         }
     }
+
+    // Xử lý đăng xuất sau khi người dùng chọn "Đồng ý" trên hộp thoại xác nhận (UC-02)
+    public void logout() {
+        authService.logout();
+        webView.getEngine().load(getClass().getResource("/web/login.html").toExternalForm());
+    }
 }

@@ -46,7 +46,7 @@
         </div>
         <div class="user-actions">
           <span>Xin chào, <strong>Admin</strong></span>
-          <a href="login.html" class="btn-logout">Đăng xuất</a>
+          <a href="#modal-logout" class="btn-logout">Đăng xuất</a>
         </div>
       </header>
 
@@ -177,8 +177,25 @@
         <p>Đối tượng sẽ được chuyển vào <strong>Recycle Bin</strong> và tự động xóa vĩnh viễn sau <strong>30 ngày</strong>. Bạn có chắc chắn muốn xóa?</p>
       </div>
       <div class="modal-footer">
-        <a href="#" class="tool-btn">Hủy (A4)</a>
+        <a href="#" class="tool-btn">Hủy</a>
         <a href="admin-recycle-bin.html" class="tool-btn danger">Đưa vào Recycle Bin</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Xác nhận Đăng xuất (UC-02) -->
+  <div id="modal-logout" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <span>Xác nhận đăng xuất</span>
+        <a href="#">✕</a>
+      </div>
+      <div class="modal-body">
+        <p>Bạn có chắc chắn muốn kết thúc phiên làm việc và đăng xuất khỏi hệ thống?</p>
+      </div>
+      <div class="modal-footer">
+        <a href="#" class="tool-btn">Hủy</a>
+        <a href="login.html" class="tool-btn danger" onclick="window.javaAuthBridge.logout()">Đồng ý</a>
       </div>
     </div>
   </div>
