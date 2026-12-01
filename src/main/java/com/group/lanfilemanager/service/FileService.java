@@ -286,6 +286,7 @@ public class FileService {
             throw new RuntimeException("Lỗi cập nhật tên mới trên máy chủ dữ liệu!", e);
         }
     }
+    
     public void deleteItem(int itemId, String itemType, User currentUser) throws Exception {
         if (currentUser == null) {
             throw new SecurityException("Phiên đăng nhập không hợp lệ!");

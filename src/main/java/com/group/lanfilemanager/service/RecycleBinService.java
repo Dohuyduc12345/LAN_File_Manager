@@ -38,7 +38,7 @@ public class RecycleBinService {
             throw new RuntimeException("Khôi phục thất bại do lỗi kết nối máy chủ. Dữ liệu vẫn được giữ trong Recycle Bin!", e);
         }
     }
-    // [UC-13] Xóa vĩnh viễn một hoặc nhiều đối tượng (chỉ dành cho Admin)
+    // Xóa vĩnh viễn một hoặc nhiều đối tượng (chỉ dành cho Admin)
     public void permanentDeleteItems(List<Integer> itemIds, List<String> itemTypes, User currentUser) throws Exception {
         if (!(currentUser instanceof Admin)) {
             throw new SecurityException("Chỉ Quản trị viên (Admin) mới có quyền xóa vĩnh viễn dữ liệu!");

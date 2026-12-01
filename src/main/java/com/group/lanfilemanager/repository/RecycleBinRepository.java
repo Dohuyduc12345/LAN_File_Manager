@@ -71,7 +71,8 @@ public class RecycleBinRepository {
             return stmt.executeUpdate() > 0;
         }
     }
-    // [UC-13] Xóa vĩnh viễn tập tin trong Recycle Bin và giải phóng dung lượng
+
+    // Xóa vĩnh viễn tập tin trong Recycle Bin và giải phóng dung lượng
     public boolean permanentDeleteFile(int fileId) throws SQLException {
         String selectSql = "SELECT storage_id, size FROM Files WHERE id = ? AND is_deleted = 1";
         String deleteSql = "DELETE FROM Files WHERE id = ? AND is_deleted = 1";
@@ -118,7 +119,7 @@ public class RecycleBinRepository {
         }
     }
 
-    // [UC-13] Xóa vĩnh viễn thư mục và toàn bộ tập tin con bên trong
+    // Xóa vĩnh viễn thư mục và toàn bộ tập tin con bên trong
     public boolean permanentDeleteFolder(int folderId) throws SQLException {
         String checkSql = "SELECT storage_id FROM Folders WHERE id = ? AND is_deleted = 1";
         String sumSizeSql = "SELECT COALESCE(SUM(size), 0) AS total_size FROM Files WHERE folder_id = ?";

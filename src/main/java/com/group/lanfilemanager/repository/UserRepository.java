@@ -9,7 +9,6 @@ import java.util.List;
 public class UserRepository {
     private static final long DEFAULT_PERSONAL_QUOTA = 5L * 1024 * 1024 * 1024; // 5 GB mặc định
 
-    // Giữ nguyên hàm của UC-01
     public User findByUsername(String username) throws SQLException {
         String sql = "SELECT id, username, password, is_locked, role FROM Users WHERE username = ?";
         try (Connection conn = DatabaseConnection.getConnection();

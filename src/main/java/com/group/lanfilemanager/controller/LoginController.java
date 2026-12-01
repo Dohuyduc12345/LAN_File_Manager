@@ -53,6 +53,7 @@ public class LoginController {
         try {
             User user = authService.login(username, password);
             this.loggedInUser = user; // Lưu lại phiên người dùng hiện tại
+            this.storageController.setCurrentUser(user);
 
             String target = (user instanceof Admin)
                     ? "/web/admin-storage.html"

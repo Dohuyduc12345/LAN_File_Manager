@@ -411,7 +411,8 @@ public class StorageRepository {
             stmt.executeUpdate();
         }
     }
-    // ================= CÁC HÀM CỦA UC-12 =================
+
+// Kiểm tra quyền xóa đối với tập tin (Member chỉ được xóa trong Personal Storage của mình - A1, E1)
     public boolean canDeleteFile(int fileId, User currentUser) throws SQLException {
         if (currentUser instanceof Admin) {
             String sql = "SELECT 1 FROM Files WHERE id = ? AND is_deleted = 0";
@@ -435,7 +436,7 @@ public class StorageRepository {
             }
         }
     }
-
+ // Chuyển tập tin vào Recycle Bin (is_deleted = 1, giữ nguyên dung lượng tính vào quota)
     public boolean softDeleteFile(int fileId) throws SQLException {
         String sql = "UPDATE Files SET is_deleted = 1, deleted_at = GETDATE() WHERE id = ? AND is_deleted = 0";
         try (Connection conn = DatabaseConnection.getConnection();
@@ -444,7 +445,7 @@ public class StorageRepository {
             return stmt.executeUpdate() > 0;
         }
     }
-
+// Kiểm tra quyền xóa đối với thư mục
     public boolean canDeleteFolder(int folderId, User currentUser) throws SQLException {
         if (currentUser instanceof Admin) {
             String sql = "SELECT 1 FROM Folders WHERE id = ? AND is_deleted = 0";
@@ -468,7 +469,7 @@ public class StorageRepository {
             }
         }
     }
-
+// Chuyển thư mục vào Recycle Bin
     public boolean softDeleteFolder(int folderId) throws SQLException {
         String sql = "UPDATE Folders SET is_deleted = 1, deleted_at = GETDATE() WHERE id = ? AND is_deleted = 0";
         try (Connection conn = DatabaseConnection.getConnection();
