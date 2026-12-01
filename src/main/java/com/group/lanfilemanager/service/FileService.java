@@ -152,4 +152,138 @@ public class FileService {
             throw new RuntimeException("Lỗi lưu thông tin thư mục lên máy chủ dữ liệu!", e);
         }
     }
+
+    public String copyFile(User currentUser, int srcStorageId, String fileName,
+                           int targetStorageId, String targetStorageType, Integer targetFolderId) throws Exception {
+        // Nhánh A1 & Ngoại lệ E1: Member không được sao chép vào Shared Storage
+        if (currentUser instanceof Member && "SHARED".equalsIgnoreCase(targetStorageType)) {
+            throw new SecurityException("Thành viên (Member) không có quyền dán dữ liệu vào Shared Storage!");
+        }
+
+        try {
+            Path sourcePath = Paths.get(STORAGE_ROOT, "storage_" + srcStorageId, fileName);
+            if (!Files.exists(sourcePath)) {
+                throw new FileNotFoundException("Tập tin nguồn không tồn tại trên máy chủ!");
+            }
+
+            long fileSize = Files.size(sourcePath);
+
+            // Ngoại lệ E2: Kiểm tra quyền ghi và dung lượng quota còn trống tại kho đích
+            if (currentUser == null || !storageRepository.canWriteAndHasSpace(
+                    currentUser.getId(), targetStorageId, targetStorageType, fileSize)) {
+                throw new SecurityException("Không có quyền ghi hoặc dung lượng khu vực đích đã vượt quá giới hạn cho phép!");
+            }
+
+            // Nhánh A3: Nếu trùng tên tại thư mục đích -> tự động thêm hậu tố "- Copy"
+            String finalName = fileName;
+            if (storageRepository.fileExists(targetStorageId, targetFolderId, finalName)) {
+                int dotIdx = fileName.lastIndexOf('.');
+                finalName = (dotIdx > 0)
+                        ? fileName.substring(0, dotIdx) + " - Copy" + fileName.substring(dotIdx)
+                        : fileName + " - Copy";
+            }
+
+            // Bước 7 & 8: Sao chép tập tin vật lý, cập nhật DB và ghi nhật ký hoạt động
+            Path targetDir = Paths.get(STORAGE_ROOT, "storage_" + targetStorageId);
+            Files.createDirectories(targetDir);
+            Files.copy(sourcePath, targetDir.resolve(finalName), StandardCopyOption.REPLACE_EXISTING);
+
+            storageRepository.copyFileRecord(finalName, fileSize, currentUser.getId(), targetStorageId, targetFolderId);
+            storageRepository.logActivity(currentUser.getId(), "COPY", "Sao chép tập tin thành: " + finalName);
+
+            return finalName;
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi sao chép dữ liệu trên máy chủ CSDL!", e);
+        }
+    }
+    
+    public void moveFile(User currentUser, int srcStorageId, String srcStorageType, String fileName,
+                         int targetStorageId, String targetStorageType, Integer targetFolderId) throws Exception {
+        // Nhánh A1 & Ngoại lệ E1: Member không được di chuyển dữ liệu trong, vào hoặc ra khỏi Shared Storage
+        if (currentUser instanceof Member &&
+                ("SHARED".equalsIgnoreCase(srcStorageType) || "SHARED".equalsIgnoreCase(targetStorageType))) {
+            throw new SecurityException("Thành viên (Member) không có quyền di chuyển dữ liệu liên quan đến Shared Storage!");
+        }
+
+        try {
+            Path sourcePath = Paths.get(STORAGE_ROOT, "storage_" + srcStorageId, fileName);
+            if (!Files.exists(sourcePath)) {
+                throw new FileNotFoundException("Dữ liệu nguồn không còn tồn tại trên máy chủ!");
+            }
+
+            long fileSize = Files.size(sourcePath);
+
+            // Ngoại lệ E2: Nếu di chuyển sang kho khác -> kiểm tra dung lượng quota còn trống tại đích
+            if (srcStorageId != targetStorageId &&
+                    (currentUser == null || !storageRepository.canWriteAndHasSpace(
+                            currentUser.getId(), targetStorageId, targetStorageType, fileSize))) {
+                throw new SecurityException("Khu vực đích không đủ dung lượng quota hoặc không có quyền ghi!");
+            }
+
+            // Nhánh A3: Kiểm tra trùng tên tại thư mục đích
+            if (storageRepository.fileExists(targetStorageId, targetFolderId, fileName)) {
+                throw new IllegalArgumentException("Đã tồn tại tập tin \"" + fileName + "\" tại thư mục đích!");
+            }
+
+            // Bước 7 & 8: Di chuyển tập tin vật lý nguyên tử, cập nhật DB và ghi nhật ký
+            Path targetDir = Paths.get(STORAGE_ROOT, "storage_" + targetStorageId);
+            Files.createDirectories(targetDir);
+            Files.move(sourcePath, targetDir.resolve(fileName), StandardCopyOption.REPLACE_EXISTING);
+
+            storageRepository.moveFileRecord(fileName, fileSize, srcStorageId, targetStorageId, targetFolderId);
+            if (currentUser != null) {
+                storageRepository.logActivity(currentUser.getId(), "MOVE", "Di chuyển tập tin: " + fileName);
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi cập nhật vị trí dữ liệu trên máy chủ CSDL!", e);
+        }
+    }
+
+    public void renameItem(User currentUser, int storageId, String oldName, String newName,
+                           Integer parentFolderId, boolean isFolder) throws Exception {
+        // Nhánh A4: Giữ nguyên tên cũ hoặc hủy thao tác
+        if (newName == null || newName.trim().equals(oldName)) {
+            return;
+        }
+
+        // Ngoại lệ E2: Kiểm tra tên mới không được để trống hoặc chứa ký tự cấm
+        String cleanNewName = newName.trim();
+        if (cleanNewName.isEmpty() || cleanNewName.matches(".*[\\\\/:*?\"<>|].*")) {
+            throw new IllegalArgumentException("Tên mới không được để trống hoặc chứa ký tự đặc biệt (\\ / : * ? \" < > |)!");
+        }
+
+        try {
+            // Nhánh A1 & Ngoại lệ E1: Member chỉ được đổi tên trong Personal Storage hoặc dữ liệu do chính mình tải lên
+            if (currentUser instanceof Member &&
+                    !storageRepository.canModifyItem(currentUser.getId(), storageId, oldName, isFolder)) {
+                storageRepository.logActivity(currentUser.getId(), "RENAME_DENIED", "Từ chối đổi tên: " + oldName);
+                throw new SecurityException("Bạn không có quyền đổi tên tập tin hoặc thư mục này!");
+            }
+
+            // Nhánh A3: Kiểm tra trùng tên trong cùng thư mục cha
+            boolean duplicated = isFolder
+                    ? storageRepository.folderExists(storageId, parentFolderId, cleanNewName)
+                    : storageRepository.fileExists(storageId, parentFolderId, cleanNewName);
+            if (duplicated) {
+                throw new IllegalArgumentException("Tên \"" + cleanNewName + "\" đã tồn tại trong thư mục hiện tại!");
+            }
+
+            // Bước 7 & 8: Đổi tên vật lý trên Server, cập nhật CSDL và ghi nhật ký hoạt động
+            Path oldPath = Paths.get(STORAGE_ROOT, "storage_" + storageId, oldName);
+            if (!Files.exists(oldPath)) {
+                throw new FileNotFoundException("Tập tin hoặc thư mục không còn tồn tại trên máy chủ!");
+            }
+            Files.move(oldPath, oldPath.resolveSibling(cleanNewName));
+
+            storageRepository.updateItemName(storageId, oldName, cleanNewName, isFolder);
+            if (currentUser != null) {
+                storageRepository.logActivity(currentUser.getId(), "RENAME",
+                        "Đổi tên \"" + oldName + "\" thành \"" + cleanNewName + "\"");
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Lỗi cập nhật tên mới trên máy chủ dữ liệu!", e);
+        }
+    }
 }

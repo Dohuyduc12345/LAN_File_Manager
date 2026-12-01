@@ -55,10 +55,10 @@
         <button type="button" class="tool-btn primary" onclick="handleUpload()">⬆ Tải lên</button>
         <button type="button" class="tool-btn" onclick="handleCreateFolder()">📁+ Tạo thư mục mới</button>
         <div class="toolbar-divider"></div>
-        <a href="#modal-move" class="tool-btn">✂️ Cut / Di chuyển </a>
-        <a href="#modal-copy" class="tool-btn">📄 Copy</a>
-        <a href="#" class="tool-btn">📋 Paste</a>
-        <a href="#modal-rename" class="tool-btn">✏️ Đổi tên </a>
+        <button type="button" class="tool-btn" onclick="handleCutItem()">✂ Cut / Di chuyển</button>
+        <button type="button" class="tool-btn" onclick="handleCopyItem()">📋 Copy</button>
+        <button type="button" class="tool-btn" onclick="handlePasteItem()">📋 Paste</button>
+        <button type="button" class="tool-btn" onclick="handleRenameItem()">✎ Đổi tên</button>
         <a href="#modal-delete" class="tool-btn danger">🗑️ Xóa </a>
       </div>
 
@@ -265,6 +265,87 @@
           `);
         } else {
           alert(res);
+        }
+      }
+    }
+    function handleCopyItem() {
+      const checked = document.querySelector("table tbody input[type='checkbox']:checked");
+      if (!checked) {
+        alert("Vui lòng tích chọn một tập tin hoặc thư mục để sao chép!");
+        return;
+      }
+      const row = checked.closest("tr");
+      const itemName = row.children[1].innerText.replace(/^[📁📄]\s*/, "").trim();
+
+      if (window.javaAuthBridge) {
+        const res = window.javaAuthBridge.copyFromUI(itemName);
+        alert(res);
+      }
+    }
+
+    function handlePasteItem() {
+      if (!window.javaAuthBridge) return;
+      const res = window.javaAuthBridge.pasteFromUI("SHARED");
+      alert(res);
+      if (res.startsWith("SUCCESS:")) {
+        const copiedName = res.match(/"([^"]+)"/)[1];
+        document.querySelector("table tbody").insertAdjacentHTML("afterbegin", `
+          <tr>
+            <td><input type="checkbox"></td>
+            <td>📄 ${copiedName}</td>
+            <td>Admin</td>
+            <td>2.4 MB</td>
+            <td>Vừa xong</td>
+            <td>Tải xuống · Xóa</td>
+          </tr>
+        `);
+      }
+    }
+    function handleCutItem() {
+      const checked = document.querySelector("table tbody input[type='checkbox']:checked");
+      if (!checked) {
+        alert("Vui lòng tích chọn một tập tin hoặc thư mục để di chuyển!");
+        return;
+      }
+      const row = checked.closest("tr");
+      const itemName = row.children[1].innerText.replace(/^[📁📄]\s*/, "").trim();
+
+      // Làm mờ nhẹ dòng đang được chọn Cut và hiển thị thanh trạng thái
+      row.style.opacity = "0.5";
+      document.getElementById("clipboard-name").innerText = itemName + " (Chế độ Di chuyển / Cut)";
+      document.getElementById("clipboard-status").style.display = "block";
+
+      if (window.javaAuthBridge) {
+        const res = window.javaAuthBridge.cutFromUI(itemName, "SHARED");
+        alert(res);
+      }
+    }
+    function handleRenameItem() {
+      const checked = document.querySelector("table tbody input[type='checkbox']:checked");
+      if (!checked) {
+        alert("Vui lòng tích chọn một tập tin hoặc thư mục cần đổi tên!");
+        return;
+      }
+      const row = checked.closest("tr");
+      const nameCell = row.children[1];
+      const isFolder = nameCell.innerText.includes("📁");
+      const oldName = nameCell.innerText.replace(/^[📁📄]\s*/, "").trim();
+
+      // Bước 4: Hiển thị hộp thoại nhập tên mới kèm tên hiện tại
+      const newName = prompt("Nhập tên mới:", oldName);
+      if (newName === null || newName.trim() === oldName) return; // Nhánh A4
+
+      let res = "SUCCESS: Đã đổi tên thành \"" + newName.trim() + "\"!";
+      if (window.javaAuthBridge) {
+        res = window.javaAuthBridge.renameFromUI(oldName, newName, isFolder);
+      }
+
+      if (res !== "CANCELLED") {
+        alert(res);
+        if (res.startsWith("SUCCESS:")) {
+          nameCell.innerHTML = isFolder
+            ? `<strong>📁 ${newName.trim()}</strong>`
+            : `📄 ${newName.trim()}`;
         }
       }
     }

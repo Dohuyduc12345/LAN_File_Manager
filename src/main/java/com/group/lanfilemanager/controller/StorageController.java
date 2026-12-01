@@ -113,4 +113,78 @@ public class StorageController {
             return "ERROR:" + e.getMessage();
         }
     }
+
+    private String copiedFileName;
+    private int copiedFromStorageId;
+
+    // Bước 2: Lưu thông tin mục được chọn khi nhấn nút Copy
+    public String handleCopy(String fileName, int srcStorageId) {
+        if (fileName == null || fileName.trim().isEmpty()) {
+            return "ERROR: Vui lòng chọn tập tin hoặc thư mục cần sao chép!";
+        }
+        this.copiedFileName = fileName.trim();
+        this.copiedFromStorageId = srcStorageId;
+        return "COPIED: Đã sao chép \"" + this.copiedFileName + "\" vào bộ nhớ tạm.";
+    }
+
+    // Bước 4: Thực thi dán bản sao vào thư mục đích khi nhấn nút Paste
+    public String handlePaste(User currentUser, int targetStorageId, String targetStorageType, int targetFolderId) {
+        if (copiedFileName == null) {
+            return "ERROR: Chưa có dữ liệu nào được sao chép!";
+        }
+        try {
+            Integer folderId = (targetFolderId <= 0) ? null : targetFolderId;
+            String createdName = fileService.copyFile(
+                    currentUser, copiedFromStorageId, copiedFileName, targetStorageId, targetStorageType, folderId);
+            return "SUCCESS: Đã dán bản sao \"" + createdName + "\" thành công!";
+        } catch (Exception e) {
+            return "ERROR:" + e.getMessage();
+        }
+    }
+
+    private String cutFileName;
+    private int cutFromStorageId;
+    private String cutFromStorageType;
+
+    // Bước 2: Đánh dấu tập tin/thư mục nguồn khi nhấn nút Cut / Di chuyển
+    public String handleCut(String fileName, int srcStorageId, String srcStorageType) {
+        if (fileName == null || fileName.trim().isEmpty()) {
+            return "ERROR: Vui lòng chọn tập tin hoặc thư mục cần di chuyển!";
+        }
+        this.cutFileName = fileName.trim();
+        this.cutFromStorageId = srcStorageId;
+        this.cutFromStorageType = srcStorageType;
+        return "CUT: Đã chọn di chuyển \"" + this.cutFileName + "\". Hãy chọn thư mục đích và nhấn Paste.";
+    }
+
+    // Bước 4: Hoàn tất di chuyển tới thư mục đích
+    public String handleMovePaste(User currentUser, int targetStorageId, String targetStorageType, int targetFolderId) {
+        if (cutFileName == null) {
+            return "ERROR: Chưa có tập tin hoặc thư mục nào được chọn để di chuyển!";
+        }
+        try {
+            Integer folderId = (targetFolderId <= 0) ? null : targetFolderId;
+            fileService.moveFile(currentUser, cutFromStorageId, cutFromStorageType, cutFileName,
+                    targetStorageId, targetStorageType, folderId);
+            String movedName = cutFileName;
+            this.cutFileName = null; // Xóa trạng thái cắt sau khi di chuyển thành công
+            return "SUCCESS: Đã di chuyển \"" + movedName + "\" đến vị trí mới!";
+        } catch (Exception e) {
+            return "ERROR:" + e.getMessage();
+        }
+    }
+
+    public String handleRename(User currentUser, int storageId, String oldName, String newName,
+                               int parentFolderId, boolean isFolder) {
+        try {
+            if (newName == null || newName.trim().equals(oldName)) {
+                return "CANCELLED";
+            }
+            Integer folderId = (parentFolderId <= 0) ? null : parentFolderId;
+            fileService.renameItem(currentUser, storageId, oldName, newName, folderId, isFolder);
+            return "SUCCESS: Đã đổi tên thành \"" + newName.trim() + "\"!";
+        } catch (Exception e) {
+            return "ERROR:" + e.getMessage();
+        }
+    }
 }

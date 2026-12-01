@@ -275,4 +275,140 @@ public class StorageRepository {
             stmt.executeUpdate();
         }
     }
+
+    // Kiểm tra trùng tên tập tin trong thư mục đích (Nhánh A3)
+    public boolean fileExists(int storageId, Integer folderId, String fileName) throws SQLException {
+        String sql = (folderId == null)
+                ? "SELECT 1 FROM Files WHERE storage_id = ? AND folder_id IS NULL AND name = ? AND is_deleted = 0"
+                : "SELECT 1 FROM Files WHERE storage_id = ? AND folder_id = ? AND name = ? AND is_deleted = 0";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, storageId);
+            if (folderId == null) {
+                stmt.setString(2, fileName);
+            } else {
+                stmt.setInt(2, folderId);
+                stmt.setString(3, fileName);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    // Lưu bản sao tập tin và cộng thêm dung lượng vào quota kho đích (Bước 7)
+    public void copyFileRecord(String newName, long size, int userId, int targetStorageId, Integer targetFolderId) throws SQLException {
+        String insertSql = "INSERT INTO Files (name, size, uploaded_at, is_deleted, status, uploader_id, storage_id, folder_id) " +
+                           "VALUES (?, ?, GETDATE(), 0, 'ACTIVE', ?, ?, ?)";
+        String updateQuotaSql = "UPDATE Storages SET used_size = used_size + ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement insertStmt = conn.prepareStatement(insertSql);
+                 PreparedStatement updateStmt = conn.prepareStatement(updateQuotaSql)) {
+
+                insertStmt.setString(1, newName);
+                insertStmt.setLong(2, size);
+                insertStmt.setInt(3, userId);
+                insertStmt.setInt(4, targetStorageId);
+                if (targetFolderId != null) {
+                    insertStmt.setInt(5, targetFolderId);
+                } else {
+                    insertStmt.setNull(5, Types.INTEGER);
+                }
+                insertStmt.executeUpdate();
+
+                updateStmt.setLong(1, size);
+                updateStmt.setInt(2, targetStorageId);
+                updateStmt.executeUpdate();
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
+    }
+
+    // Cập nhật vị trí mới cho tập tin và điều chỉnh used_size nếu di chuyển khác kho (Bước 7)
+    public void moveFileRecord(String fileName, long size, int srcStorageId, int targetStorageId, Integer targetFolderId) throws SQLException {
+        String moveSql = (targetFolderId != null)
+                ? "UPDATE Files SET storage_id = ?, folder_id = ? WHERE storage_id = ? AND name = ? AND is_deleted = 0"
+                : "UPDATE Files SET storage_id = ?, folder_id = NULL WHERE storage_id = ? AND name = ? AND is_deleted = 0";
+        String subQuotaSql = "UPDATE Storages SET used_size = CASE WHEN used_size >= ? THEN used_size - ? ELSE 0 END WHERE id = ?";
+        String addQuotaSql = "UPDATE Storages SET used_size = used_size + ? WHERE id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement moveStmt = conn.prepareStatement(moveSql)) {
+                moveStmt.setInt(1, targetStorageId);
+                if (targetFolderId != null) {
+                    moveStmt.setInt(2, targetFolderId);
+                    moveStmt.setInt(3, srcStorageId);
+                    moveStmt.setString(4, fileName);
+                } else {
+                    moveStmt.setInt(2, srcStorageId);
+                    moveStmt.setString(3, fileName);
+                }
+                moveStmt.executeUpdate();
+
+                // Nếu di chuyển sang kho lưu trữ khác -> hoàn trả dung lượng nguồn và cộng vào đích
+                if (srcStorageId != targetStorageId) {
+                    try (PreparedStatement subStmt = conn.prepareStatement(subQuotaSql);
+                         PreparedStatement addStmt = conn.prepareStatement(addQuotaSql)) {
+                        subStmt.setLong(1, size);
+                        subStmt.setLong(2, size);
+                        subStmt.setInt(3, srcStorageId);
+                        subStmt.executeUpdate();
+
+                        addStmt.setLong(1, size);
+                        addStmt.setInt(2, targetStorageId);
+                        addStmt.executeUpdate();
+                    }
+                }
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
+    }
+
+    // Kiểm tra quyền chỉnh sửa đối tượng của Member (Nhánh A1 & Ngoại lệ E1)
+    public boolean canModifyItem(int userId, int storageId, String itemName, boolean isFolder) throws SQLException {
+        String sql = isFolder
+                ? "SELECT 1 FROM Folders f JOIN Storages s ON f.storage_id = s.id " +
+                  "WHERE f.storage_id = ? AND f.name = ? AND f.is_deleted = 0 AND s.owner_id = ?"
+                : "SELECT 1 FROM Files fi JOIN Storages s ON fi.storage_id = s.id " +
+                  "WHERE fi.storage_id = ? AND fi.name = ? AND fi.is_deleted = 0 AND (s.owner_id = ? OR fi.uploader_id = ?)";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, storageId);
+            stmt.setString(2, itemName);
+            stmt.setInt(3, userId);
+            if (!isFolder) {
+                stmt.setInt(4, userId);
+            }
+            try (ResultSet rs = stmt.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    // Cập nhật tên mới cho tập tin hoặc thư mục trong Database (Bước 7)
+    public void updateItemName(int storageId, String oldName, String newName, boolean isFolder) throws SQLException {
+        String sql = isFolder
+                ? "UPDATE Folders SET name = ? WHERE storage_id = ? AND name = ? AND is_deleted = 0"
+                : "UPDATE Files SET name = ? WHERE storage_id = ? AND name = ? AND is_deleted = 0";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, newName);
+            stmt.setInt(2, storageId);
+            stmt.setString(3, oldName);
+            stmt.executeUpdate();
+        }
+    }
 }

@@ -5,6 +5,7 @@ import com.group.lanfilemanager.service.AuthService;
 import javafx.concurrent.Worker;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TextInputDialog;
 import netscape.javascript.JSObject;
 
@@ -33,6 +34,13 @@ public class LoginController {
             dialog.setHeaderText(null);
             dialog.setContentText(param.getMessage());
             return dialog.showAndWait().orElse(null);
+        });
+        engine.setOnAlert(event -> {
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("Thông báo hệ thống");
+            alert.setHeaderText(null);
+            alert.setContentText(event.getData());
+            alert.showAndWait();
         });
     }
 
@@ -82,5 +90,25 @@ public class LoginController {
     // UC-07: Cầu nối tạo thư mục mới từ giao diện HTML
     public String createFolderFromUI(String folderName, String storageType) {
         return storageController.handleCreateFolder(loggedInUser, folderName, 1, storageType, 0);
+    }
+    // UC-08: Cầu nối Sao chép (Copy) và Dán (Paste) từ giao diện HTML
+    public String copyFromUI(String fileName) {
+        return storageController.handleCopy(fileName, 1);
+    }
+
+    public String pasteFromUI(String targetStorageType) {
+        return storageController.handlePaste(loggedInUser, 1, targetStorageType, 0);
+    }
+    // UC-09: Cầu nối Cut / Di chuyển từ giao diện HTML
+    public String cutFromUI(String fileName, String srcStorageType) {
+        return storageController.handleCut(fileName, 1, srcStorageType);
+    }
+
+    public String movePasteFromUI(int targetStorageId, String targetStorageType) {
+        return storageController.handleMovePaste(loggedInUser, targetStorageId, targetStorageType, 0);
+    }
+    // UC-10: Cầu nối Đổi tên tập tin/thư mục từ giao diện HTML
+    public String renameFromUI(String oldName, String newName, boolean isFolder) {
+        return storageController.handleRename(loggedInUser, 1, oldName, newName, 0, isFolder);
     }
 }
